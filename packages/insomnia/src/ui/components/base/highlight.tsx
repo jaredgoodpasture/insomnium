@@ -26,17 +26,20 @@ export const Highlight: FC<HighlightProps> = ({
   }
 
   return (
-    <span
-      {...otherProps}
-      dangerouslySetInnerHTML={{
-      // @ts-expect-error -- TSCONVERSION
-        __html: fuzzySort.highlight(
+    <span {...otherProps}>
+      {fuzzySort.highlight(
         // @ts-expect-error -- TSCONVERSION
-          result,
-          '<strong style="font-style: italic; text-decoration: underline;">',
-          '</strong>'
-        ),
-      }}
-    />
+        result,
+        // @ts-expect-error -- TSCONVERSION
+        (match, i) => (
+          <strong
+            key={i}
+            style={{ fontStyle: 'italic', textDecoration: 'underline' }}
+          >
+            {match}
+          </strong>
+        )
+      )}
+    </span>
   );
 };
