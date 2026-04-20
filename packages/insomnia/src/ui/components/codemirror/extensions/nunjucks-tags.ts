@@ -1,4 +1,5 @@
 import CodeMirror, { Token } from 'codemirror';
+import dompurify from 'dompurify';
 
 import * as misc from '../../../../common/misc';
 import { HandleGetRenderContext, HandleRender } from '../../../../common/render';
@@ -334,9 +335,9 @@ async function _updateElementText(render: any, mark: any, text: any, renderConte
 
   if (dataError === 'on') {
     el.setAttribute('data-error', dataError);
-    el.innerHTML = '<label><i class="fa fa-exclamation-triangle"></i></label>' + cleanedStr;
+    el.innerHTML = '<label><i class="fa fa-exclamation-triangle"></i></label>' + dompurify.sanitize(cleanedStr);
   } else {
-    el.innerHTML = '<label></label>' + innerHTML;
+    el.innerHTML = '<label></label>' + dompurify.sanitize(innerHTML);
   }
 
   mark.changed();
