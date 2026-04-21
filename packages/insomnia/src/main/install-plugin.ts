@@ -43,6 +43,12 @@ interface InsomniaPlugin {
 
 export default async function(lookupName: string) {
   return new Promise<void>(async (resolve, reject) => {
+    // Validate lookupName to prevent command injection
+    if (/[^a-zA-Z0-9@/.\-_]/g.test(lookupName)) {
+      reject(new Error(`Invalid plugin name: ${lookupName}`));
+      return;
+    }
+
     let info: InsomniaPlugin | null = null;
 
     try {
