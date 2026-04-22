@@ -1,6 +1,7 @@
 import 'codemirror/addon/mode/overlay';
 
 import CodeMirror, { EnvironmentAutocompleteOptions, Hint, ShowHintOptions } from 'codemirror';
+import dompurify from 'dompurify';
 
 import { getPlatformKeyCombinations } from '../../../../common/hotkeys';
 import { escapeRegex, fnOrString, isNotNullOrUndefined } from '../../../../common/misc';
@@ -531,9 +532,9 @@ function renderHintMatch(li: HTMLElement, _allHints: CodeMirror.Hints, hint: Hin
   }
 
   li.className += ` fancy-hint type--${type}`;
-  li.innerHTML = `
+  li.innerHTML = dompurify.sanitize(`
     <label class="label" title="${title}">${char}</label>
     <div class="name">${markedName}</div>
     ${safeValue}
-  `;
+  `);
 }
