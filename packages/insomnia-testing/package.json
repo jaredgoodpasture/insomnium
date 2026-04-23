@@ -21,5 +21,8 @@
     "watch": "npm run build -- --watch"
   },
   "homepage": "https://github.com/ArchGPT/insomnium#readme",
-  "description": ""
+  "description": "",
+  "devDependencies": {
+    "@types/chai": "^5.2.3"
+  }
 }
