@@ -507,9 +507,12 @@ function replaceWithSurround(text: string, find: string, prefix: string, suffix:
 }
 
 function escapeHTML(unsafeText: string) {
-  const div = document.createElement('div');
-  div.innerText = unsafeText;
-  return div.innerHTML;
+  return String(unsafeText)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
 }
 /**
  * Render the autocomplete list entry
