@@ -92,11 +92,13 @@ export default async function(lookupName: string) {
 async function _isInsomniaPlugin(lookupName: string) {
   return new Promise<InsomniaPlugin>((resolve, reject) => {
     console.log('[plugins] Fetching module info from npm');
+    // Security Fix: Do not use `shell: true` with childProcess to avoid command injection vulnerabilities
+    // when handling potentially untrusted inputs like `lookupName`. `execFile` automatically escapes array arguments correctly.
     childProcess.execFile(
-      escape(process.execPath),
+      process.execPath,
       [
         '--no-deprecation', // Because Yarn still uses `new Buffer()`
-        escape(_getYarnPath()),
+        _getYarnPath(),
         'info',
         lookupName,
         '--json',
@@ -104,7 +106,7 @@ async function _isInsomniaPlugin(lookupName: string) {
       {
         timeout: 5 * 60 * 1000,
         maxBuffer: 1024 * 1024,
-        shell: true,
+        shell: false,
         env: {
           NODE_ENV: 'production',
           ELECTRON_RUN_AS_NODE: 'true',
@@ -165,17 +167,19 @@ async function _installPluginToTmpDir(lookupName: string) {
     await writeFile(path.join(tmpDir, 'package.json'), JSON.stringify({ license: 'ISC', workspaces: [] }), 'utf-8');
 
     console.log(`[plugins] Installing plugin to ${tmpDir}`);
+    // Security Fix: Do not use `shell: true` with childProcess to avoid command injection vulnerabilities
+    // when handling potentially untrusted inputs like `lookupName`. `execFile` automatically escapes array arguments correctly.
     childProcess.execFile(
-      escape(process.execPath),
+      process.execPath,
       [
         '--no-deprecation', // Because Yarn still uses `new Buffer()`
-        escape(_getYarnPath()),
+        _getYarnPath(),
         'add',
         lookupName,
         '--modules-folder',
-        escape(tmpDir),
+        tmpDir,
         '--cwd',
-        escape(tmpDir),
+        tmpDir,
         '--no-lockfile',
         '--production',
         '--no-progress',
@@ -185,8 +189,7 @@ async function _installPluginToTmpDir(lookupName: string) {
         timeout: 5 * 60 * 1000,
         maxBuffer: 1024 * 1024,
         cwd: tmpDir,
-        shell: true,
-        // Some package installs require a shell
+        shell: false,
         env: {
           NODE_ENV: 'production',
           ELECTRON_RUN_AS_NODE: 'true',
@@ -252,15 +255,5 @@ function _getYarnPath() {
     return path.resolve(app.getAppPath(), './bin/yarn-standalone.js');
   } else {
     return path.resolve(app.getAppPath(), '../bin/yarn-standalone.js');
-  }
-}
-
-function escape(p: string) {
-  if (isWindows()) {
-    // Quote for Windows paths
-    return `"${p}"`;
-  } else {
-    // Escape whitespace and parenthesis with backslashes for Unix paths
-    return p.replace(/([\s()])/g, '\\$1');
   }
 }
